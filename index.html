@@ -23,13 +23,12 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main" id="skip">Saltar al contenido</a>
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 px-3 py-2 bg-white rounded-3 shadow z-3" href="#main" id="skip">Saltar al contenido</a>
   <div class="demo-banner" role="note"><strong>Demo</strong><span class="demo-long">Todo vive solo en esta pestaña y se borra al recargar. No uses datos ni contraseñas reales.</span><span class="demo-short">Se borra al recargar. No uses datos reales.</span></div>
-  <header class="topbar" id="topbar" hidden></header>
+  <header class="navbar navbar-expand navbar-jat sticky-top py-2" id="topbar" hidden></header>
   <main id="main" tabindex="-1"></main>
-  <nav class="bottomnav" id="bottomnav" aria-label="Navegación" hidden></nav>
-  <div class="toasts" id="toasts"></div>
-  <dialog id="dialog"></dialog>
-  <noscript><p class="container page">Para usar el foro necesitas activar JavaScript en tu navegador.</p></noscript>
+  <nav class="bottom-nav fixed-bottom d-flex d-md-none" id="bottomnav" aria-label="Navegación" hidden></nav>
+  <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" id="toasts"></div>
+  <noscript><p class="container py-5">Para usar el foro necesitas activar JavaScript en tu navegador.</p></noscript>
 </body>
 </html>
