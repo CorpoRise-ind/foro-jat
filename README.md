@@ -1,5 +1,7 @@
 # Foro Jóvenes Atiempo
 
+**Demo en línea:** https://corporise-ind.github.io/foro-jat/ (datos de ejemplo que viven solo en tu navegador)
+
 Foro cerrado para estudiantes de preparatoria y universidad. Aquí comparten sus proyectos, emprendimientos, voluntariados, vacantes y el impacto social que generan en su comunidad, con texto, fotos e imágenes.
 
 - **Acceso por invitación:** solo se registra quien tiene un código vigente creado por el equipo.
@@ -45,7 +47,7 @@ npm run build:demo   # genera dist-demo/
 
 ### Publicarla en GitHub Pages
 
-La demo vive en la rama `gh-pages` y queda en `https://<organización>.github.io/<repo>/`.
+La demo vive en la rama `gh-pages` y se publica en https://corporise-ind.github.io/foro-jat/.
 
 1. En GitHub: **Settings → Pages → Build and deployment**. Elige "Deploy from a branch", rama `gh-pages`, carpeta `/ (root)`.
 2. Para actualizarla después de cambiar el foro:
