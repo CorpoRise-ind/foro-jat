@@ -51,6 +51,8 @@ function copyStatic(out, config) {
   }
   fs.copyFileSync(pub('favicon.svg'), path.join(out, 'favicon.svg'));
   fs.copyFileSync(pub('manifest.webmanifest'), path.join(out, 'manifest.webmanifest'));
+  // Juego "Jatty en Monterrey": página independiente, se publica tal cual en /juego/.
+  fs.cpSync(pub('juego'), path.join(out, 'juego'), { recursive: true });
   fs.writeFileSync(path.join(out, '.nojekyll'), ''); // GitHub Pages: servir los archivos tal cual
 
   // La página solo puede hablar con su propio sitio y con el proyecto de Supabase.

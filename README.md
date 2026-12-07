@@ -44,6 +44,8 @@ npm run build        # genera dist/ con foro.config.json
 
 Sube el contenido de `dist/` a la rama `gh-pages` (GitHub → Settings → Pages → *Deploy from a branch* → `gh-pages` / root). El sitio usa rutas relativas, así que funciona dentro de `/foro-jat/` o en cualquier otro dominio o carpeta.
 
+El build también copia el juego **Jatty en Monterrey** (`public/juego/`) a `dist/juego/`, así que queda en https://corporise-ind.github.io/foro-jat/juego/. Es una página independiente: no usa Supabase ni el código del foro, y trae sus propias fuentes (Press Start 2P y Nunito) y su imagen para redes (`og.png`).
+
 ## Desarrollo local
 
 ```bash
@@ -189,6 +191,7 @@ jat-foro/
   foro.config.json      dirección del sitio y conexión pública con Supabase
   scss/                 tema Bootstrap JAT: _tokens.scss (colores) y jat.scss (tema + componentes)
   public/               interfaz: index.html, css/jat.css (compilado), js/ (vistas), brand/
+    juego/              juego Jatty en Monterrey (página independiente, se publica en /juego/)
     js/lib/api.js       conexión con Supabase (Auth, RPC y Storage) detrás de las mismas rutas
     js/lib/images.js    fotos re-dibujadas en el navegador (sin EXIF/GPS)
   scripts/              build (sitio en dist/), serve, build-css, build-brand
