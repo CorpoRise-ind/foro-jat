@@ -34,3 +34,6 @@ export function mount(el, content) {
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+/** Enlace completo a una ruta del foro (funciona aunque el sitio viva en una subcarpeta). */
+export const appLink = (hash) => `${location.href.split('#')[0]}${hash}`;

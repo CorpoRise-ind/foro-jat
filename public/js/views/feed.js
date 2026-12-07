@@ -97,7 +97,7 @@ export function feedView(main, { query, me }) {
     mount(
       list,
       html`<div class="card shadow-sm text-center"><div class="card-body py-5">
-        <img src="/brand/jat-isotipo.svg" alt="" width="110" class="mb-3 opacity-75">
+        <img src="brand/jat-isotipo.svg" alt="" width="110" class="mb-3 opacity-75">
         <h2 class="h5">${filtered ? 'No encontramos publicaciones con ese filtro' : 'Aún no hay publicaciones'}</h2>
         <p class="text-body-secondary">${filtered ? 'Prueba con otro tema o con otras palabras.' : 'Sé la primera persona en compartir el impacto que generas.'}</p>
         ${filtered ? html`<a class="btn btn-outline-secondary" href="#/">Ver todas</a>` : html`<a class="btn btn-primary" href="#/publicar">${icon('plus')}Crear publicación</a>`}

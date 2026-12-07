@@ -1,6 +1,6 @@
-// Flujo completo en navegador: código → registro → publicar → filtrar → comentar → reportar → moderar.
+// Flujo completo en navegador contra el esquema real de Supabase (simulado en local, ver tests/support/):
+// código → registro → publicar con foto → filtrar → comentar → reportar → moderar.
 import { expect, test } from '@playwright/test';
-import sharp from 'sharp';
 
 const ADMIN = { email: 'admin-e2e@jat.test', password: 'admin-e2e-pass' };
 test.describe.configure({ mode: 'serial' });
@@ -26,11 +26,22 @@ async function login(page, email, password) {
   await expect(page.locator('.feed-hero')).toBeVisible();
 }
 
-async function photo() {
-  return sharp({ create: { width: 1200, height: 800, channels: 3, background: '#77BFE4' } })
-    .composite([{ input: Buffer.from('<svg width="1200" height="800"><circle cx="600" cy="400" r="300" fill="#7B4CA7"/></svg>') }])
-    .jpeg()
-    .toBuffer();
+/** Una foto JPEG de 1200×800 dibujada en el navegador. */
+async function photo(page) {
+  const dataUrl = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1200;
+    c.height = 800;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#77BFE4';
+    ctx.fillRect(0, 0, 1200, 800);
+    ctx.fillStyle = '#7B4CA7';
+    ctx.beginPath();
+    ctx.arc(600, 400, 300, 0, Math.PI * 2);
+    ctx.fill();
+    return c.toDataURL('image/jpeg', 0.9);
+  });
+  return Buffer.from(dataUrl.split(',')[1], 'base64');
 }
 
 test('el equipo crea un código de acceso', async ({ page }, info) => {
@@ -97,7 +108,7 @@ test('publica un voluntariado con foto, comenta y reacciona', async ({ page }) =
   await page.getByLabel('Título').fill(state.title);
   await page.getByLabel('Descripción').fill('Juntamos 40 bolsas de basura con 25 vecinas y vecinos. ¡La próxima es en un mes!');
   await page.getByLabel('Comunidad o lugar').fill('Parque Tolteca, Monterrey');
-  await page.locator('#c-images').setInputFiles({ name: 'parque.jpg', mimeType: 'image/jpeg', buffer: await photo() });
+  await page.locator('#c-images').setInputFiles({ name: 'parque.jpg', mimeType: 'image/jpeg', buffer: await photo(page) });
   await expect(page.locator('.preview')).toHaveCount(1);
   await page.getByRole('button', { name: 'Publicar', exact: true }).click();
 
@@ -268,4 +279,98 @@ test('el equipo restablece una contraseña olvidada', async ({ page, browser }, 
   await login(p2, state.email, temp);
   await expect(p2.getByRole('heading', { name: /Hola, Ana/ })).toBeVisible();
   await p2.context().close();
+  state.anaPassword = temp;
+});
+
+test('perfil: foto, datos, contraseña y la sesión se mantiene al recargar', async ({ page }) => {
+  const errors = watchErrors(page);
+  await login(page, state.email, state.anaPassword);
+  await page.reload();
+  await expect(page.locator('.feed-hero')).toBeVisible();
+
+  await page.goto('/#/perfil');
+  await page.locator('#avatar-input').setInputFiles({ name: 'yo.jpg', mimeType: 'image/jpeg', buffer: await photo(page) });
+  await expect(page.locator('#toasts')).toContainText('Foto actualizada');
+  const av = page.locator('#avatar-holder img');
+  await expect.poll(() => av.evaluate((el) => el.complete && el.naturalWidth)).toBe(320);
+
+  await page.getByLabel('Sobre ti').fill('Me gusta organizar limpiezas en mi colonia.');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page.locator('#toasts')).toContainText('Perfil actualizado');
+
+  await page.getByLabel('Contraseña actual').fill('no-es-esta-123');
+  await page.getByLabel('Nueva contraseña').fill('clave-nueva-ana-2');
+  await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
+  await expect(page.locator('#password-error')).toContainText('actual no es correcta');
+  await page.getByLabel('Contraseña actual').fill(state.anaPassword);
+  await page.getByLabel('Nueva contraseña').fill('clave-nueva-ana-2');
+  await page.getByRole('button', { name: 'Cambiar contraseña' }).click();
+  await expect(page.locator('#toasts')).toContainText('Contraseña actualizada');
+  state.anaPassword = 'clave-nueva-ana-2';
+
+  await page.reload();
+  await expect(page.locator('#p-bio')).toHaveValue('Me gusta organizar limpiezas en mi colonia.');
+  await expect.poll(() => page.locator('#avatar-holder img').evaluate((el) => el.complete && el.naturalWidth)).toBe(320);
+  expect(errors).toEqual([]);
+});
+
+test('las pantallas principales no se desbordan a lo ancho', async ({ page }) => {
+  await login(page, ADMIN.email, ADMIN.password);
+  await page.goto(`/${state.postUrl}`);
+  const profile = await page.locator('.post-detail a[href^="#/u/"]').first().getAttribute('href');
+  for (const hash of ['#/', state.postUrl, '#/publicar', profile, '#/perfil', '#/admin', '#/admin/codigos', '#/admin/usuarios', '#/admin/reportes']) {
+    await page.goto(`/${hash}`);
+    await page.waitForTimeout(400);
+    const { sw, cw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+    expect(sw, `${hash} se desborda`).toBeLessThanOrEqual(cw);
+  }
+});
+
+test('borrar su publicación quita también sus fotos', async ({ page }) => {
+  await login(page, state.email, state.anaPassword);
+  await page.goto(`/${state.postUrl}`);
+  const src = await page.locator('.post-detail .images img').first().getAttribute('src');
+  expect((await page.request.get(src)).ok()).toBe(true);
+  await page.locator('.post-detail button[aria-label="Más opciones"]').click();
+  await page.getByRole('button', { name: 'Eliminar publicación' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(page.locator('#toasts')).toContainText('Publicación eliminada');
+  expect((await page.request.get(src)).ok(), 'la foto ya no existe en el depósito').toBe(false);
+});
+
+test('la página es la versión final: sin avisos de demo y con el sitio protegido', async ({ page }) => {
+  const res = await page.goto('/');
+  const source = await res.text();
+  expect(source).not.toMatch(/demo/i);
+  expect(source).toContain('Content-Security-Policy');
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
+  expect(await page.title()).toMatch(/Jóvenes Atiempo/);
+  expect(await page.title()).not.toMatch(/demo/i);
+  expect(await page.locator('body').innerText()).not.toMatch(/demo|prueba|ejemplo/i);
+});
+
+test('en celular: botones de 44 px e ícono para la pantalla de inicio', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'solo en el proyecto de celular');
+  await page.setViewportSize({ width: 375, height: 667 }); // el celular más chico que seguimos (iPhone SE)
+  await page.goto('/');
+  const enter = page.getByRole('button', { name: 'Entrar', exact: true });
+  const box = await enter.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+
+  // Ícono y manifiesto con rutas relativas: funcionan también dentro de /foro-jat/ en GitHub Pages.
+  const manifestUrl = await page.locator('link[rel="manifest"]').evaluate((l) => l.href);
+  const manifest = await (await page.request.get(manifestUrl)).json();
+  expect(manifest.start_url).toBe('./');
+  for (const icon of manifest.icons) expect((await page.request.get(new URL(icon.src, manifestUrl).href)).ok(), icon.src).toBe(true);
+  const touchIcon = await page.locator('link[rel="apple-touch-icon"]').evaluate((l) => l.href);
+  expect((await page.request.get(touchIcon)).ok()).toBe(true);
+
+  await login(page, state.email, state.anaPassword);
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll('#topbar a, #topbar button, .chip, #bottomnav a, .post-card .action, .post-card .btn')]
+      .map((el) => [el.getAttribute('aria-label') || el.textContent.trim(), el.getBoundingClientRect()])
+      .filter(([, r]) => r.width > 0 && r.height < 44)
+      .map(([name, r]) => `${name} (${Math.round(r.height)} px)`),
+  );
+  expect(small, 'botones más bajos que 44 px').toEqual([]);
 });

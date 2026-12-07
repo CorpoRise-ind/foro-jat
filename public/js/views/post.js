@@ -33,7 +33,7 @@ function commentItem(c, me) {
 const notFound = (title, message) => html`<div class="container page"><div class="row justify-content-center"><div class="col-lg-8">
   <a class="back-link" href="#/">${icon('arrowLeft')}Volver al foro</a>
   <div class="card shadow-sm text-center"><div class="card-body py-5">
-    <img src="/brand/jat-isotipo.svg" alt="" width="110" class="mb-3 opacity-75">
+    <img src="brand/jat-isotipo.svg" alt="" width="110" class="mb-3 opacity-75">
     <h1 class="h4">${title}</h1><p class="text-body-secondary">${message}</p><a class="btn btn-primary" href="#/">Ir al foro</a>
   </div></div>
 </div></div></div>`;

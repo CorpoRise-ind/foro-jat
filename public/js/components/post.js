@@ -1,5 +1,5 @@
 import { api } from '../lib/api.js';
-import { html, raw } from '../lib/html.js';
+import { appLink, html, raw } from '../lib/html.js';
 import { icon } from '../lib/icons.js';
 import { avatar, catBadge, confirmDialog, copyText, lightbox, reportDialog, timeAgo, toast, userMeta } from '../lib/ui.js';
 
@@ -86,7 +86,7 @@ export function bindPostActions(root, me, { onDeleted } = {}) {
         btn.classList.remove('pop');
         if (r.reacted) requestAnimationFrame(() => btn.classList.add('pop'));
       } else if (action === 'share') {
-        await copyText(`${location.origin}/#/p/${id}`);
+        await copyText(appLink(`#/p/${id}`));
         toast('Enlace copiado. Solo lo pueden abrir miembros del foro.');
       } else if (action === 'report') {
         const reason = await reportDialog('esta publicación');

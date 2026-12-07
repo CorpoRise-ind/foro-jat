@@ -1,7 +1,5 @@
 # Foro Jóvenes Atiempo
 
-**Demo en línea:** https://corporise-ind.github.io/foro-jat/ (datos de ejemplo que viven solo en tu navegador)
-
 Foro cerrado para estudiantes de preparatoria y universidad. Aquí comparten sus proyectos, emprendimientos, voluntariados, vacantes y el impacto social que generan en su comunidad, con texto, fotos e imágenes.
 
 - **Acceso por invitación:** solo se registra quien tiene un código vigente creado por el equipo.
@@ -10,74 +8,57 @@ Foro cerrado para estudiantes de preparatoria y universidad. Aquí comparten sus
 - **Moderación:** reportes, ocultar contenido, suspender cuentas y restablecer contraseñas.
 - **Diseño:** Bootstrap 5.3 con la identidad visual de Jóvenes Atiempo (JAT): colores, Poppins y un logo generado en código.
 
-Stack: Node.js 20+ · Express · SQLite (archivo local) · Bootstrap 5.3 (tema propio en Sass) · JavaScript sin frameworks. No depende de servicios externos: Bootstrap y las fuentes se sirven desde el mismo servidor.
+Stack: **Supabase** (Postgres, Auth y Storage) · página estática en **GitHub Pages** · Bootstrap 5.3 (tema propio en Sass) · JavaScript sin frameworks.
+
+- **Datos:** publicaciones, comentarios, cuentas y fotos se guardan en tu proyecto de Supabase.
+- **Reglas:** viven en la base de datos (`supabase/schema.sql`). La página no puede saltárselas: las tablas están cerradas y todo pasa por funciones que revisan la sesión, el rol y el estado de la cuenta.
+- **Página:** un sitio estático (HTML, CSS y un solo `app.js`) que se puede publicar en cualquier hosting estático.
 
 ---
 
-## Arranque rápido
+## Puesta en marcha con Supabase (una sola vez)
 
-```bash
-cd jat-foro
-npm install
-npm run seed:demo   # opcional: datos de ejemplo
-npm start           # http://localhost:3000
-```
+1. **Crea el proyecto** en [supabase.com](https://supabase.com) (el plan gratuito alcanza para empezar). Guarda para ti la contraseña de la base de datos: el foro no la necesita.
+2. **Crea la base de datos:** en **SQL Editor → New query**, pega todo [`supabase/schema.sql`](supabase/schema.sql) y presiona **Run**.
+   - Al terminar muestra el **código de la primera cuenta del equipo**: es de un solo uso y vence en 30 días.
+   - Se puede volver a correr cuando cambie el archivo: no borra datos.
+3. **Correo de confirmación:** en **Authentication → Sign In / Providers → Email**, desactiva **Confirm email**.
+   - El código de invitación ya controla quién entra.
+   - El correo gratuito de Supabase solo llega a los miembros de tu equipo de Supabase.
+   - Si prefieres pedir confirmación, configura antes un SMTP propio y pon la dirección del foro en **Authentication → URL Configuration → Site URL**.
+4. **Conecta la página:** en **Project Settings → API Keys** copia la **Project URL** y la clave **publishable** (o *anon*) a `foro.config.json`:
 
-Cuentas demo (solo para pruebas locales; contraseña `demo-jat-2027`):
-
-| Rol | Correo |
-|---|---|
-| Equipo (admin) | `equipo@demo.jat` |
-| Estudiante | `valeria@demo.jat` |
-
-Para probar el registro usa el código `DEMO-2027` o el enlace `http://localhost:3000/#/registro/DEMO-2027`.
-
-## Demo sin servidor (para compartir con un enlace)
-
-```bash
-npm run build:demo   # genera dist-demo/
-```
-
-`dist-demo/` es una página estática que se puede subir a cualquier hosting estático (GitHub Pages, Netlify…):
-
-- **Misma interfaz:** usa la del foro real, con una API simulada en el navegador (`demo/mock-api.js`). Tiene los mismos endpoints, validaciones y mensajes que el servidor.
-- **Datos de ejemplo:** son los mismos de `npm run seed:demo` (`scripts/demo-content.js`). Viven solo en la pestaña y se borran al recargar.
-- **Accesos rápidos:** botones "Entrar como estudiante" y "Entrar como equipo JAT", y un aviso fijo de que es una demo.
-- **Hecha para celular:** los botones miden al menos 44 px y los accesos rápidos se ven sin desplazarse, aun en un iPhone SE. También se puede agregar a la pantalla de inicio con su ícono.
-- **Para mostrar, no para operar:** no hay servidor ni base de datos, así que nadie más ve lo que publicas ahí. Para usar el foro de verdad, sigue "Puesta en producción".
-
-### Publicarla en GitHub Pages
-
-La demo vive en la rama `gh-pages` y se publica en https://corporise-ind.github.io/foro-jat/.
-
-1. En GitHub: **Settings → Pages → Build and deployment**. Elige "Deploy from a branch", rama `gh-pages`, carpeta `/ (root)`.
-2. Para actualizarla después de cambiar el foro:
-
-   ```bash
-   npm run build:pages   # = build:demo con la dirección pública, para la vista previa al compartir el link
-   cd dist-demo && git init -q && git checkout -q -b gh-pages && git add -A \
-     && git commit -qm "Demo" && git push -f "$(git -C .. remote get-url origin)" gh-pages
+   ```json
+   { "siteUrl": "https://corporise-ind.github.io/foro-jat/", "supabaseUrl": "https://xxxx.supabase.co", "supabaseKey": "sb_publishable_…" }
    ```
 
-En una organización con plan gratuito, GitHub Pages solo funciona si el repositorio es público.
-Si publicas en otra dirección, cambia `--base-url` en el script `build:pages` de `package.json`.
+   Esa clave es pública por diseño: va dentro de la página y solo permite lo que dejan las reglas de `schema.sql`. **Nunca** pongas aquí la clave *secret* ni la *service_role*.
+5. **Publica** (ver abajo), abre el foro, ve a **Crear cuenta** y usa el código del paso 2. Esa cuenta queda como equipo (admin). Desde **Panel → Códigos** creas los códigos para estudiantes.
 
-## Puesta en producción
+## Publicar en GitHub Pages
 
-1. Usa un servidor con **disco persistente** (Render, Railway, Fly.io o un VPS). La base de datos y las fotos viven en `JAT_DATA_DIR`.
-2. Configura estas variables de entorno:
+```bash
+npm install
+npm run build        # genera dist/ con foro.config.json
+```
 
-   | Variable | Ejemplo | Para qué |
-   |---|---|---|
-   | `NODE_ENV` | `production` | Cookies solo por HTTPS y cabecera HSTS |
-   | `PORT` | `3000` | Puerto |
-   | `JAT_DATA_DIR` | `/var/data/jat` | Carpeta de la base de datos y las fotos |
-   | `TRUST_PROXY` | `1` | Si hay un proxy o balanceador delante (casi siempre) |
-   | `JAT_ADMIN_EMAIL` / `JAT_ADMIN_PASSWORD` | — | Crea la primera cuenta de admin al arrancar |
-   | `AUTH_RATE_LIMIT` | `20` | Intentos de login/registro por IP cada 15 min |
+Sube el contenido de `dist/` a la rama `gh-pages` (GitHub → Settings → Pages → *Deploy from a branch* → `gh-pages` / root). El sitio usa rutas relativas, así que funciona dentro de `/foro-jat/` o en cualquier otro dominio o carpeta.
 
-3. Para crear más admins desde la terminal: `npm run create-admin -- correo@ejemplo.org "Nombre"`. También puedes hacerlo desde el panel con **Estudiantes → Hacer admin**.
-4. **Respaldos:** copia periódicamente la carpeta `JAT_DATA_DIR` completa (`foro.db*` + `uploads/`).
+## Desarrollo local
+
+```bash
+npm install
+npm run dev          # http://127.0.0.1:4173, se recompila al guardar (usa el proyecto de foro.config.json)
+npm run build:css    # después de cambiar scss/
+```
+
+Las pruebas no tocan tu proyecto de Supabase: usan un Postgres local con el mismo `schema.sql` (ver [Pruebas](#pruebas)).
+
+## Respaldos
+
+- **Base de datos:** Supabase guarda respaldos diarios en los planes de pago. En el gratuito, exporta desde **Database → Backups** o con `pg_dump` y la cadena de conexión del proyecto.
+- **Fotos:** viven en el depósito `fotos` (**Storage**).
+- **Proyecto inactivo:** en el plan gratuito Supabase pausa los proyectos sin actividad por una semana. Se reactivan desde el panel sin perder datos.
 
 ## Cómo controlar el acceso
 
@@ -90,10 +71,10 @@ En **Panel → Códigos de acceso**:
 
 En **Panel → Estudiantes** ves qué código usó cada persona, y puedes:
 
-- **Suspender una cuenta:** cierra su sesión al instante y oculta sus publicaciones.
+- **Suspender una cuenta:** pierde el acceso en su siguiente acción, se cierran sus sesiones y se ocultan sus publicaciones.
 - **Reactivarla.**
 - **Hacer o quitar admin.**
-- **Restablecer su contraseña:** genera una contraseña temporal para compartirla en privado.
+- **Restablecer su contraseña:** genera una contraseña temporal para compartirla en privado y cierra sus sesiones abiertas.
 
 ## Moderación
 
@@ -104,11 +85,14 @@ En **Panel → Estudiantes** ves qué código usó cada persona, y puedes:
 
 ## Privacidad (el foro incluye menores de edad)
 
-- **Foro cerrado:** sin sesión no se ve nada, ni siquiera las fotos (`/uploads` requiere sesión).
-- **Fotos limpias:** se re-codifican a WebP al subirlas. Se **eliminan los metadatos EXIF, incluida la ubicación GPS**, y se limitan a 1600 px.
-- **Datos privados:** el correo nunca aparece en perfiles públicos.
-- **Contraseñas:** se guardan con scrypt. Las sesiones usan cookies `HttpOnly` y `SameSite=Lax`, con protección CSRF y límite de intentos.
-- **Política de seguridad del navegador:** la CSP solo permite scripts propios, sin scripts en línea.
+- **Foro cerrado:** sin sesión no se ve nada.
+  - Las tablas tienen RLS activado y ninguna política: nadie las lee directamente, ni con la clave pública.
+  - Todo pasa por funciones que exigen una cuenta activa.
+- **Fotos privadas:** el depósito `fotos` no es público. Las fotos se muestran con enlaces firmados que vencen en 24 horas, y solo los obtiene una cuenta activa. Cada quien sube únicamente a su propia carpeta.
+- **Fotos limpias:** el navegador las vuelve a dibujar antes de subirlas, a WebP (o JPEG) de máximo 1600 px. Se **eliminan los metadatos EXIF, incluida la ubicación GPS**.
+- **Datos privados:** el correo nunca aparece en perfiles públicos. Solo lo ven la propia persona y el equipo.
+- **Contraseñas y sesiones:** las maneja Supabase Auth (bcrypt, tokens que se renuevan solos y límites de intentos).
+- **Política de seguridad del navegador:** la CSP solo permite scripts propios, sin scripts en línea, y conexiones únicamente al proyecto de Supabase.
 
 ---
 
@@ -155,7 +139,7 @@ Así, las clases de Bootstrap ya salen con la marca: `btn-primary` es morado, `b
 
 ### Tipografía y logo
 
-- **Fuente:** Poppins (geométrica), servida desde el propio servidor sin Google Fonts.
+- **Fuente:** Poppins (geométrica), servida desde el propio sitio sin Google Fonts.
 - **Pendiente de confirmar:** no había archivo de marca original, así que Poppins está **sin confirmar** como fuente oficial. Para cambiarla, edita `$font-family-sans-serif` y los `@font-face` en `scss/jat.scss`, corre `npm run build:css` y regenera el logo.
 - **Logo:** se recreó en código a partir de la descripción de la marca:
   - Isotipo: tres óvalos entrelazados navy, morado y azul cielo.
@@ -165,23 +149,35 @@ Así, las clases de Bootstrap ya salen con la marca: `btn-primary` es morado, `b
 ## Pruebas
 
 ```bash
-npm test            # API, reglas de acceso, privacidad de fotos, moderación, contraste WCAG, tema Bootstrap (34 pruebas)
-npm run test:e2e    # flujo completo en Chromium, escritorio y móvil (18 pruebas)
-npm run test:demo   # la demo estática: accesos rápidos, publicar, moderar, registro, celular (11 pruebas)
+npm test            # reglas de la base de datos (schema.sql en un Postgres local), contraste WCAG y tema Bootstrap (31 pruebas)
+npm run test:e2e    # flujo completo en Chromium, escritorio y móvil, contra el esquema real (27 pruebas)
 ```
+
+**Qué necesitan:** PostgreSQL 15 o más reciente instalado en la computadora (`pg_config`, `initdb` y `pg_ctl` en el PATH).
+
+- Cada corrida crea un clúster temporal y lo borra al terminar.
+- Para usar un servidor que ya tengas: `JAT_TEST_PG=postgres://postgres@127.0.0.1:5432/postgres npm test`.
+
+**Cómo prueban:**
+
+- `tests/support/supabase-stubs.sql` crea lo mínimo de Supabase: roles, `auth.users`, `auth.uid()` y Storage.
+- `tests/support/fake-supabase.js` atiende las mismas rutas que usa supabase-js (Auth, RPC y Storage).
+- Cada petición corre con el rol y el JWT de la sesión, así que RLS y permisos funcionan como en Supabase.
 
 El flujo de navegador cubre todo el recorrido:
 
-1. Crear código.
+1. Crear un código.
 2. Rechazar un código inválido.
 3. Registrarse con el enlace.
 4. Publicar con foto.
 5. Reaccionar y comentar.
 6. Filtrar y buscar.
 7. Reportar y moderar.
-8. Suspender una cuenta.
-9. Cerrar el código.
-10. Restablecer una contraseña.
+8. Suspender una cuenta y cerrar el código.
+9. Restablecer una contraseña.
+10. Editar el perfil, la foto y la contraseña.
+11. Borrar una publicación con sus fotos.
+12. Revisar en celular los botones de 44 px y que nada se desborde.
 
 Si tu Chromium está en otra ruta: `PW_CHROMIUM_PATH=/ruta/chrome npm run test:e2e`.
 
@@ -189,12 +185,14 @@ Si tu Chromium está en otra ruta: `PW_CHROMIUM_PATH=/ruta/chrome npm run test:e
 
 ```
 jat-foro/
-  src/              servidor (Express): app.js, db.js, auth.js, images.js, codes.js, routes/
-  scss/             tema Bootstrap JAT: _tokens.scss (colores) y jat.scss (tema + componentes)
-  public/           interfaz: index.html, css/jat.css (compilado), js/ (vistas), brand/
-  scripts/          create-admin, seed-demo, build-brand, build-css, build-demo, demo-content (datos de ejemplo)
-  demo/             API simulada y accesos rápidos de la demo estática
-  tests/unit/       pruebas de API y marca (node:test)
-  tests/e2e/        pruebas de navegador (Playwright)
-  tests/demo/       pruebas de la demo estática
+  supabase/schema.sql   base de datos: tablas, funciones (API del foro), RLS y depósito de fotos
+  foro.config.json      dirección del sitio y conexión pública con Supabase
+  scss/                 tema Bootstrap JAT: _tokens.scss (colores) y jat.scss (tema + componentes)
+  public/               interfaz: index.html, css/jat.css (compilado), js/ (vistas), brand/
+    js/lib/api.js       conexión con Supabase (Auth, RPC y Storage) detrás de las mismas rutas
+    js/lib/images.js    fotos re-dibujadas en el navegador (sin EXIF/GPS)
+  scripts/              build (sitio en dist/), serve, build-css, build-brand
+  tests/unit/           reglas de la base de datos y marca (node:test)
+  tests/e2e/            pruebas de navegador (Playwright)
+  tests/support/        Postgres local, Supabase simulado y servidor de pruebas
 ```

@@ -1,5 +1,5 @@
 import { api } from '../lib/api.js';
-import { $, html, mount } from '../lib/html.js';
+import { $, appLink, html, mount } from '../lib/html.js';
 import { icon } from '../lib/icons.js';
 import { LEVELS, confirmDialog, copyText, errorAlert, formatDate, initials, secretDialog, timeAgo, toast, withBusy } from '../lib/ui.js';
 
@@ -92,7 +92,7 @@ function codeRow(c) {
   </div></div>`;
 }
 
-const inviteLink = (code) => `${location.origin}/#/registro/${encodeURIComponent(code)}`;
+const inviteLink = (code) => appLink(`#/registro/${encodeURIComponent(code)}`);
 
 async function codesTab(el) {
   const { codes } = await api('/admin/codes');
@@ -298,7 +298,7 @@ async function reportsTab(el) {
       list,
       reports.length
         ? reports.map(reportRow)
-        : html`<div class="card shadow-sm text-center"><div class="card-body py-5"><img src="/brand/jat-isotipo.svg" alt="" width="96" class="mb-3 opacity-75"><h2 class="h5">${status === 'open' ? 'Todo en orden' : 'Nada por aquí'}</h2><p class="text-body-secondary mb-0">${status === 'open' ? 'No hay reportes pendientes.' : ''}</p></div></div>`,
+        : html`<div class="card shadow-sm text-center"><div class="card-body py-5"><img src="brand/jat-isotipo.svg" alt="" width="96" class="mb-3 opacity-75"><h2 class="h5">${status === 'open' ? 'Todo en orden' : 'Nada por aquí'}</h2><p class="text-body-secondary mb-0">${status === 'open' ? 'No hay reportes pendientes.' : ''}</p></div></div>`,
     );
   };
   await load('open');

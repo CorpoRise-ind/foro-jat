@@ -1,4 +1,5 @@
-// Utilidades HTTP: errores con mensaje para el usuario y validación de entradas.
+// Validación de lo que escribe la persona, con los mismos mensajes que da la base de datos.
+// La base de datos vuelve a validar todo (supabase/schema.sql): esto solo evita viajes de ida y vuelta.
 
 export class HttpError extends Error {
   constructor(status, message, details) {
@@ -52,27 +53,4 @@ export function intId(value) {
   const n = Number(value);
   if (!Number.isInteger(n) || n <= 0) throw notFound();
   return n;
-}
-
-/** Limitador de intentos en memoria (ventana fija por clave). */
-export function rateLimiter({ windowMs, max, message }) {
-  const hits = new Map();
-  const timer = setInterval(() => {
-    const now = Date.now();
-    for (const [k, v] of hits) if (v.reset <= now) hits.delete(k);
-  }, windowMs);
-  timer.unref();
-  return (req, _res, next) => {
-    if (!max) return next();
-    const key = `${req.ip}|${req.path}`;
-    const now = Date.now();
-    let entry = hits.get(key);
-    if (!entry || entry.reset <= now) {
-      entry = { count: 0, reset: now + windowMs };
-      hits.set(key, entry);
-    }
-    entry.count += 1;
-    if (entry.count > max) return next(new HttpError(429, message || 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.'));
-    next();
-  };
 }

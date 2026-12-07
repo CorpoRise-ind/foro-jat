@@ -1,14 +1,27 @@
 {
-  "name": "Jóvenes Atiempo · Foro",
-  "short_name": "JAT Foro",
+  "name": "Foro Jóvenes Atiempo",
+  "short_name": "Foro JAT",
   "lang": "es-MX",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#F7FBFF",
   "theme_color": "#0D2637",
   "icons": [
-    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
-  ]
+    {
+      "src": "brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "scope": "./"
 }

@@ -61,7 +61,7 @@ export async function profileView(main, { params, me }) {
     else if (!cards.length)
       mount(
         list,
-        html`<div class="card shadow-sm text-center"><div class="card-body py-5"><img src="/brand/jat-isotipo.svg" alt="" width="110" class="mb-3 opacity-75"><h2 class="h5">${isSelf ? 'Aún no publicas nada' : 'Sin publicaciones todavía'}</h2>
+        html`<div class="card shadow-sm text-center"><div class="card-body py-5"><img src="brand/jat-isotipo.svg" alt="" width="110" class="mb-3 opacity-75"><h2 class="h5">${isSelf ? 'Aún no publicas nada' : 'Sin publicaciones todavía'}</h2>
         ${isSelf ? html`<a class="btn btn-primary mt-2" href="#/publicar">${icon('plus')}Crear mi primera publicación</a>` : ''}</div></div>`,
       );
     else mount(list, cards);

@@ -1,3 +1,4 @@
+import './lib/bootstrap-global.js';
 import { api, setUnauthorizedHandler } from './lib/api.js';
 import { $, html, mount } from './lib/html.js';
 import { icon } from './lib/icons.js';
@@ -76,7 +77,7 @@ function renderChrome() {
   mount(
     topbar,
     html`<div class="container gap-2">
-      <a class="navbar-brand me-auto me-md-4 py-0 d-flex align-items-center" href="#/" aria-label="Jóvenes Atiempo, ir al inicio"><img src="/brand/jat-logo.svg" alt="Jóvenes Atiempo" width="226" height="32"></a>
+      <a class="navbar-brand me-auto me-md-4 py-0 d-flex align-items-center" href="#/" aria-label="Jóvenes Atiempo, ir al inicio"><img src="brand/jat-logo.svg" alt="Jóvenes Atiempo" width="226" height="32"></a>
       <ul class="navbar-nav me-auto d-none d-md-flex gap-1" aria-label="Principal">
         <li class="nav-item"><a class="nav-link" href="#/" aria-current="${cur(path === '/')}">${icon('home')}Inicio</a></li>
         ${isAdmin ? html`<li class="nav-item"><a class="nav-link" href="#/admin" aria-current="${cur(path.startsWith('/admin'))}">${icon('shield')}Panel</a></li>` : ''}

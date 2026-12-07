@@ -17,11 +17,12 @@ export default defineConfig({
     // Si tu Chromium está en otra ruta: PW_CHROMIUM_PATH=/ruta/a/chrome npm run test:e2e
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
+  // Postgres local + Supabase simulado + el sitio compilado (tests/support/e2e-server.js).
   webServer: {
-    command: `node tests/e2e/server.js ${PORT}`,
+    command: `node tests/support/e2e-server.js ${PORT}`,
     url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: false,
-    timeout: 30_000,
+    timeout: 60_000,
   },
   projects: [
     { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },

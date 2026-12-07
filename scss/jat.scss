@@ -181,7 +181,7 @@ $container-max-widths: (sm: 540px, md: 720px, lg: 960px, xl: 1140px, xxl: 1200px
     font-style: normal;
     font-weight: $weight;
     font-display: swap;
-    src: url("/fonts/poppins-latin-#{$weight}-normal.woff2") format("woff2");
+    src: url("../fonts/poppins-latin-#{$weight}-normal.woff2") format("woff2");
   }
 }
 

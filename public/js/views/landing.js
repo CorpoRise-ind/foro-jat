@@ -1,7 +1,7 @@
 import { api } from '../lib/api.js';
 import { $, html, mount } from '../lib/html.js';
 import { icon } from '../lib/icons.js';
-import { CATEGORIES, catBadge, errorAlert, rulesDialog, withBusy } from '../lib/ui.js';
+import { CATEGORIES, catBadge, errorAlert, rulesDialog, toast, withBusy } from '../lib/ui.js';
 
 /**
  * Pantalla pública: iniciar sesión o registrarse con un código de acceso.
@@ -14,9 +14,9 @@ export function landingView(main, { mode = 'login', code = '', onAuth }) {
     html`<div class="landing container-fluid">
       <div class="row min-vh-100">
         <section class="landing-hero col-lg-6 d-flex align-items-center px-4 py-4 p-lg-5" aria-labelledby="hero-title">
-          <img class="deco" src="/brand/jat-isotipo-claro.svg" alt="">
+          <img class="deco" src="brand/jat-isotipo-claro.svg" alt="">
           <div class="hero-inner position-relative mx-auto">
-            <img class="logo d-block mb-4 mb-lg-5" src="/brand/jat-logo-claro.svg" alt="Jóvenes Atiempo" width="300" height="44">
+            <img class="logo d-block mb-4 mb-lg-5" src="brand/jat-logo-claro.svg" alt="Jóvenes Atiempo" width="300" height="44">
             <span class="eyebrow mb-2">Foro de la comunidad</span>
             <h1 id="hero-title" class="mb-3">Comparte el impacto que generas en <em>tu comunidad</em></h1>
             <p class="mb-4">Un espacio para estudiantes de preparatoria y universidad: muestra tus proyectos, emprendimientos y voluntariados, encuentra vacantes y conecta con jóvenes que también están transformando su entorno.</p>
@@ -201,10 +201,15 @@ function renderRegister(panel, codeInfo, onAuth) {
       return;
     }
     try {
-      const { user } = await withBusy(form.querySelector('[type=submit]'), 'Creando cuenta…', () =>
+      const res = await withBusy(form.querySelector('[type=submit]'), 'Creando cuenta…', () =>
         api('/auth/register', { method: 'POST', body: data }),
       );
-      onAuth(user, { welcome: true });
+      if (res.confirmEmail) {
+        toast('Te enviamos un correo para confirmar tu cuenta. Ábrelo y después inicia sesión.', { timeout: 12000 });
+        location.hash = '#/entrar';
+        return;
+      }
+      onAuth(res.user, { welcome: true });
     } catch (ex) {
       mount(err, errorAlert(ex.message));
       err.scrollIntoView({ block: 'center' });
